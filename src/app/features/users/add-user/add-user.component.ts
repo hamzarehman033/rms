@@ -33,6 +33,7 @@ export class AddUserComponent implements OnInit, OnChanges {
     { id: Menu.Reports, label: 'Reports', value: 'reports', icon: 'pi pi-file-pdf', selected: false },
     { id: Menu.Locations, label: 'Locations', value: 'locations', icon: 'pi pi-map-marker', selected: false },
     { id: Menu.Activities, label: 'Activities', value: 'activities', icon: 'pi pi-calendar', selected: false },
+    { id: Menu.TeamMonitoring, label: 'Team Monitoring', value: 'team-monitoring', icon: 'pi pi-users', selected: false },
     { id: Menu.Tenants, label: 'Tenant', value: 'tenant', icon: 'pi pi-building', selected: false },
     { id: Menu.Users, label: 'Users', value: 'users', icon: 'pi pi-users', selected: false },
     // { id: Menu.Customers, label: 'Customers', value: 'customers', icon: 'pi pi-building', selected: false },
