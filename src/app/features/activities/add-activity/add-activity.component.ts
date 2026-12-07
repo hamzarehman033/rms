@@ -14,6 +14,7 @@ export class AddActivityComponent implements OnInit, OnChanges {
   @Input() activityId: number | string | null = null;
   @Output() activityAdded = new EventEmitter<any>();
   @Output() activityUpdated = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   activityForm: FormGroup;
   isLoading = false;
@@ -107,6 +108,12 @@ export class AddActivityComponent implements OnInit, OnChanges {
         this.isLoading = false;
       }
     });
+  }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
   }
 
   resetForm(): void {

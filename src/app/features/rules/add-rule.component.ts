@@ -9,6 +9,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 })
 export class AddRuleComponent {
   @Output() ruleAdded = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   ruleForm: FormGroup;
   ruleTypes = [
@@ -32,6 +33,12 @@ export class AddRuleComponent {
       this.ruleAdded.emit(this.ruleForm.value);
       this.ruleForm.reset({ enabled: true });
     }
+  }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
   }
 
   resetForm() {

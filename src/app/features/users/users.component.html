@@ -78,7 +78,7 @@
 <!-- Add User Dialog -->
 <app-modal-dialog [(visible)]="displayAddUserDialog" [header]="dialogHeader"
   (onHide)="displayAddUserDialog = false">
-  <app-add-user [userData]="selectedUserForEdit" (userAdded)="onUserAdded($event)" (userUpdated)="onUserUpdated($event)"></app-add-user>
+  <app-add-user [userData]="selectedUserForEdit" (userAdded)="onUserAdded($event)" (userUpdated)="onUserUpdated($event)" (cancelled)="displayAddUserDialog = false; selectedUserForEdit = null"></app-add-user>
 </app-modal-dialog>
 
 <p-confirmDialog></p-confirmDialog>

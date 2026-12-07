@@ -179,5 +179,5 @@
 
 <!-- Add Rule Dialog -->
 <app-modal-dialog [(visible)]="displayAddRuleDialog" header="Create New Rule" (onHide)="displayAddRuleDialog = false">
-  <app-add-rule (ruleAdded)="onRuleAdded($event)"></app-add-rule>
+  <app-add-rule (ruleAdded)="onRuleAdded($event)" (cancelled)="displayAddRuleDialog = false"></app-add-rule>
 </app-modal-dialog>

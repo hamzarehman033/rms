@@ -9,6 +9,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 })
 export class AddDataSourceComponent {
   @Output() dataSourceAdded = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   dataSourceForm: FormGroup;
   sourceTypes = [
@@ -33,6 +34,12 @@ export class AddDataSourceComponent {
       this.dataSourceAdded.emit(this.dataSourceForm.value);
       this.dataSourceForm.reset({ refreshRate: 60 });
     }
+  }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
   }
 
   resetForm() {

@@ -139,5 +139,5 @@
 <!-- Add Data Source Dialog -->
 <app-modal-dialog [(visible)]="displayAddDataSourceDialog" header="Add New Data Source"
   (onHide)="displayAddDataSourceDialog = false">
-  <app-add-data-source (dataSourceAdded)="onDataSourceAdded($event)"></app-add-data-source>
+  <app-add-data-source (dataSourceAdded)="onDataSourceAdded($event)" (cancelled)="displayAddDataSourceDialog = false"></app-add-data-source>
 </app-modal-dialog>

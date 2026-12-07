@@ -16,6 +16,7 @@ export class AddUserComponent implements OnInit, OnChanges {
   @Input() userData: any = null;
   @Output() userAdded = new EventEmitter<any>();
   @Output() userUpdated = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   userForm: FormGroup;
   isLoading = false;
@@ -176,6 +177,12 @@ export class AddUserComponent implements OnInit, OnChanges {
     if(!user.roles?.includes(AppRole.SysAdmin)) {
       this.modules = this.modules.filter(module => module.id !== Menu.Customers && module.id !== Menu.Settings);
     }
+  }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
   }
 
   resetForm() {
