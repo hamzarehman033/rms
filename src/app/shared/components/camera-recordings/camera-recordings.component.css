@@ -1,0 +1,14 @@
+.rec-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.text-right .btn + .btn {
+  margin-left: 4px;
+}
