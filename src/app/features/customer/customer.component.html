@@ -86,7 +86,7 @@
 <!-- Add Customer Dialog -->
 <app-modal-dialog [(visible)]="displayAddCustomerDialog" [header]="dialogHeader"
   (onHide)="displayAddCustomerDialog = false">
-  <app-add-customer [customerId]="selectedCustomerIdForEdit" (customerAdded)="onCustomerAdded($event)" (customerUpdated)="onCustomerUpdated($event)"></app-add-customer>
+  <app-add-customer [customerId]="selectedCustomerIdForEdit" (customerAdded)="onCustomerAdded($event)" (customerUpdated)="onCustomerUpdated($event)" (cancelled)="displayAddCustomerDialog = false; selectedCustomerIdForEdit = null"></app-add-customer>
 </app-modal-dialog>
 
 <p-confirmDialog></p-confirmDialog>

@@ -91,6 +91,11 @@ export class ActivitiesComponent implements OnInit {
     });
   }
 
+  closeActivityDialog(): void {
+    this.displayAddActivityDialog = false;
+    this.selectedActivityId = null;
+  }
+
   onActivityAdded(): void {
     this.displayAddActivityDialog = false;
     this.selectedActivityId = null;

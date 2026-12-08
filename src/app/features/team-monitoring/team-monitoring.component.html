@@ -1,0 +1,220 @@
+<div class="main">
+  <div class="content">
+    <div class="page-header">
+      <div>
+        <h1>Team Monitoring</h1>
+        <p>Teams visiting sites, ongoing activities and their history.</p>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filter-bar">
+      <select [ngModel]="selectedRegion" (ngModelChange)="setRegion($event)">
+        <option value="">All Regions</option>
+        <option *ngFor="let option of regionOptions" [value]="option.id">{{ option.name }}</option>
+      </select>
+      <select [ngModel]="selectedSubRegion" (ngModelChange)="setSubRegion($event)">
+        <option value="">All Sub-Regions</option>
+        <option *ngFor="let option of subRegionOptions" [value]="option.id">{{ option.name }}</option>
+      </select>
+      <select [(ngModel)]="selectedZone">
+        <option value="">All Zones</option>
+        <option *ngFor="let option of zoneOptions" [value]="option.id">{{ option.name }}</option>
+      </select>
+      <select [ngModel]="timeSpan" (ngModelChange)="setTimeSpan($event)">
+        <option *ngFor="let option of timeSpanOptions" [value]="option.value">{{ option.label }}</option>
+      </select>
+      <button class="apply" (click)="applyFilters()">Apply</button>
+    </div>
+
+    <div class="body-layout">
+
+      <!-- ══ LEFT COLUMN ══ -->
+      <div class="left-col">
+
+        <!-- ROW 1: WIDGETS -->
+        <div>
+          <div class="sec-title"><i class="pi pi-users"></i> Team Overview</div>
+          <div class="status-row">
+            <div class="s-card">
+              <div class="s-card-bar" style="background:#d29922"></div>
+              <div class="s-lbl">Restricted Zone</div>
+              <div class="s-num" style="color:#d29922">{{ isLoadingEvents ? '…' : restrictedZoneEvents }}</div>
+              <div class="s-sub">{{ restrictedZoneSites }} site(s), {{ timeSpanText }}</div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-bar" style="background:#0ea5e9"></div>
+              <div class="s-lbl">Total Activities</div>
+              <div class="s-num" style="color:#0ea5e9">{{ visits.length }}</div>
+              <div class="s-sub">{{ todayVisits.length }} scheduled today</div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-bar" style="background:#3fb950"></div>
+              <div class="s-lbl">Ongoing</div>
+              <div class="s-num" style="color:#3fb950">{{ ongoingVisits.length }}</div>
+              <div class="s-sub">Activities in progress</div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-bar" style="background:#8b5cf6"></div>
+              <div class="s-lbl">Upcoming</div>
+              <div class="s-num" style="color:#8b5cf6">{{ upcomingVisits.length }}</div>
+              <div class="s-sub">Not yet started</div>
+            </div>
+            <div class="s-card">
+              <div class="s-card-bar" style="background:#6b7280"></div>
+              <div class="s-lbl">Team Activity Events</div>
+              <div class="s-num" style="color:#6b7280">{{ isLoadingEvents ? '…' : teamActivityEvents }}</div>
+              <div class="s-sub">AI camera, {{ timeSpanText }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW 2: SITE VISITS (ONGOING / TODAY / UPCOMING) -->
+        <div>
+          <div class="sec-title"><i class="pi pi-map-marker"></i> Site Visits</div>
+          <div class="hstack justify-between flex-wrap gap-3 mb-3">
+            <div class="tabs">
+              <button [ngClass]="{ 'active': visitTab === 0 }" (click)="visitTab = 0">Ongoing <span class="muted">{{ ongoingVisits.length }}</span></button>
+              <button [ngClass]="{ 'active': visitTab === 1 }" (click)="visitTab = 1">Today <span class="muted">{{ todayVisits.length }}</span></button>
+              <button [ngClass]="{ 'active': visitTab === 2 }" (click)="visitTab = 2">Upcoming <span class="muted">{{ upcomingVisits.length }}</span></button>
+            </div>
+          </div>
+          <div class="card p-0">
+            <p-table [value]="visibleVisits" [loading]="isLoading" styleClass="p-datatable-sm" responsiveLayout="scroll"
+              [paginator]="visibleVisits.length > 10" [rows]="10">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Team</th>
+                  <th>Persons</th>
+                  <th>Site</th>
+                  <th>Region / Zone</th>
+                  <th>Activity</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Team Events</th>
+                  <th>Status</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-visit>
+                <tr>
+                  <td class="font-medium">{{ visit.team }}</td>
+                  <td class="mono">{{ visit.persons }}</td>
+                  <td>
+                    <a [routerLink]="['/ehs-details', visit.deviceId]">
+                      <div class="font-medium text-blue-600">{{ visit.siteName }}</div>
+                      <div class="muted mono text-xs">{{ visit.siteCode || '—' }}</div>
+                    </a>
+                  </td>
+                  <td>{{ visit.regionName || '—' }}<div class="muted text-xs">{{ visit.zoneName || '—' }}</div></td>
+                  <td>
+                    <div class="font-medium">{{ visit.name }}</div>
+                    <div class="muted text-xs">{{ visit.description }}</div>
+                  </td>
+                  <td>{{ visit.date | date:'mediumDate' }}</td>
+                  <td class="mono">{{ formatTime(visit.startTime) }} – {{ formatTime(visit.endTime) }}</td>
+                  <td class="mono" title="Team activity detections by the AI camera ({{ timeSpanText }})">{{ teamEventCount(visit.deviceId) }}</td>
+                  <td><span class="badge nowrap" [ngClass]="visit.statusTone">{{ visit.statusLabel }}</span></td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="9" class="text-center py-6 muted">No site visits</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+
+        <!-- ROW 3: ACTIVITY HISTORY -->
+        <div>
+          <div class="hstack justify-between flex-wrap gap-3 mb-3">
+            <div class="sec-title" style="margin-bottom:0"><i class="pi pi-history"></i> Activity History</div>
+            <div class="search"><i class="pi pi-search"></i><input placeholder="Search by team, site or activity…" [(ngModel)]="historySearch"></div>
+          </div>
+          <div class="card p-0">
+            <p-table [value]="filteredHistory" [loading]="isLoading" styleClass="p-datatable-sm" responsiveLayout="scroll"
+              [paginator]="true" [rows]="10">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Team</th>
+                  <th>Persons</th>
+                  <th>Site</th>
+                  <th>Activity</th>
+                  <th>Status</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-visit>
+                <tr>
+                  <td>{{ visit.date | date:'mediumDate' }}</td>
+                  <td class="mono">{{ formatTime(visit.startTime) }} – {{ formatTime(visit.endTime) }}</td>
+                  <td class="font-medium">{{ visit.team }}</td>
+                  <td class="mono">{{ visit.persons }}</td>
+                  <td>
+                    <a [routerLink]="['/ehs-details', visit.deviceId]" class="text-blue-600">{{ visit.siteName }}</a>
+                  </td>
+                  <td>
+                    <div class="font-medium">{{ visit.name }}</div>
+                    <div class="muted text-xs">{{ visit.description }}</div>
+                  </td>
+                  <td><span class="badge nowrap" [ngClass]="visit.statusTone">{{ visit.statusLabel }}</span></td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td colspan="7" class="text-center py-6 muted">No past activities</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+
+      </div><!-- /left-col -->
+
+      <!-- ══ RIGHT COLUMN ══ -->
+      <div class="right-col">
+        <div class="right-sec-title"><i class="pi pi-users" style="font-size:11px"></i> Teams Now</div>
+        <button [routerLink]="['/activities']" type="button" class="justify-center btn primary">
+          <i class="pi pi-calendar"></i><span>Manage Activities</span>
+        </button>
+
+        <div class="kpi-vert">
+          <div class="kpi-stripe" style="background:#3fb950"></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Teams On Site</div>
+            <div class="kpi-num" style="color:#3fb950">{{ teamsOnSite }}</div>
+            <div class="kpi-sub">{{ personsOnSite }} person(s)</div>
+          </div>
+        </div>
+
+        <div class="kpi-vert">
+          <div class="kpi-stripe" style="background:#0ea5e9"></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Sites With Teams</div>
+            <div class="kpi-num" style="color:#0ea5e9">{{ sitesWithTeams }}</div>
+            <div class="kpi-sub">Sites with ongoing activity</div>
+          </div>
+        </div>
+
+        <!-- TEAM MOVEMENTS: today's sites per team, in time order -->
+        <div class="right-sec-title"><i class="pi pi-directions" style="font-size:11px"></i> Team Movements (Today)</div>
+        <div class="card movements">
+          <div *ngIf="!teamMovements.length" class="muted text-xs">No team visits today</div>
+          <div *ngFor="let move of teamMovements" class="move">
+            <div class="move-team">{{ move.team }} <span class="muted text-xs">· {{ move.persons }} person(s)</span></div>
+            <div *ngFor="let stop of move.stops; let last = last" class="move-stop">
+              <span class="dot" [ngClass]="stop.statusTone"></span>
+              <div>
+                <a [routerLink]="['/ehs-details', stop.deviceId]" class="font-medium">{{ stop.siteName }}</a>
+                <div class="muted text-xs mono">{{ formatTime(stop.startTime) }} – {{ formatTime(stop.endTime) }} · {{ stop.statusLabel }}</div>
+              </div>
+              <div *ngIf="!last" class="move-line"></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /right-col -->
+
+    </div><!-- /body-layout -->
+  </div><!-- /content -->
+</div>

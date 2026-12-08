@@ -35,7 +35,7 @@
 
 <div class="form-actions pt-2" dialogFooter>
     <button type="button" pButton label="Cancel" icon="pi pi-times" class="p-button-secondary"
-        (click)="resetForm()" [disabled]="isLoading"></button>
+        (click)="cancel()" [disabled]="isLoading"></button>
     <button type="submit" pButton [label]="isLoading ? (isEditMode ? 'Updating...' : 'Adding...') : (isEditMode ? 'Update Customer' : 'Add Customer')" icon="pi pi-check" [disabled]="!customerForm.valid || isLoading"
         [loading]="isLoading" (click)="onSubmit()"></button>
 </div>

@@ -95,7 +95,7 @@
 <app-modal-dialog [(visible)]="displayAddActivityDialog" [header]="dialogHeader" [width]="'600px'"
   (onHide)="displayAddActivityDialog = false">
   <app-add-activity *ngIf="displayAddActivityDialog" [activityId]="selectedActivityId"
-    (activityAdded)="onActivityAdded()" (activityUpdated)="onActivityUpdated()"></app-add-activity>
+    (activityAdded)="onActivityAdded()" (cancelled)="closeActivityDialog()" (activityUpdated)="onActivityUpdated()"></app-add-activity>
 </app-modal-dialog>
 
 <p-confirmDialog></p-confirmDialog>

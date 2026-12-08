@@ -12,6 +12,7 @@ export enum Menu {
   EHS = 11,
   Security = 12,
   Activities = 13,
+  TeamMonitoring = 14,
 }
 
 
@@ -29,6 +30,7 @@ export const MenuOptions = [
   { id: Menu.EHS, label: 'EHS', icon: 'pi pi-shield' },
   { id: Menu.Security, label: 'Security', icon: 'pi pi-lock' },
   { id: Menu.Activities, label: 'Activities', icon: 'pi pi-calendar' },
+  { id: Menu.TeamMonitoring, label: 'Team Monitoring', icon: 'pi pi-users' },
 ]
 
 
@@ -46,4 +48,5 @@ export const MenuMapper = {
   [Menu.EHS]: 'EHS',
   [Menu.Security]: 'Security',
   [Menu.Activities]: 'Activities',
+  [Menu.TeamMonitoring]: 'Team Monitoring',
 };

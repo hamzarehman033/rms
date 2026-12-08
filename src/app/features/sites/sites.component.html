@@ -136,7 +136,7 @@
 
 <!-- Add Site Dialog -->
 <app-modal-dialog [(visible)]="displayAddSiteDialog" header="Add New Site" [width]="'600px'">
-  <app-add-site (siteAdded)="onSiteAdded()"></app-add-site>
+  <app-add-site (siteAdded)="onSiteAdded()" (close)="displayAddSiteDialog = false"></app-add-site>
 </app-modal-dialog>
 
 <!-- Edit Site Dialog -->

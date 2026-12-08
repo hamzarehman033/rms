@@ -62,6 +62,14 @@ export interface AiVisionPacketApiModel {
   [key: string]: unknown;
 }
 
+export interface AiVisionEventSummary {
+  deviceId: number;
+  restrictedZoneCount: number;
+  teamActivityCount: number;
+  lastRestrictedZoneAtUtc?: string | null;
+  lastTeamActivityAtUtc?: string | null;
+}
+
 type ApiEnvelope<T> = T | { data?: T } | { items?: T };
 
 @Injectable({
@@ -105,6 +113,13 @@ export class VisionService {
 
     const data = payload.data;
     return typeof data === 'string' && data.trim() ? data.trim() : null;
+  }
+
+  /** Restricted-zone and team-activity event counts per AI EHS site. */
+  getEventSummary(timeSpan: '1d' | '1w' | '1m' = '1d'): Observable<AiVisionEventSummary[]> {
+    return this.http
+      .get<{ data?: AiVisionEventSummary[] }>(`${this.baseUrl}${this.url}/event-summary`, { params: { timeSpan } })
+      .pipe(map((response) => (Array.isArray(response?.data) ? response.data : [])));
   }
 
   private unwrapArray(payload: ApiEnvelope<AiVisionPacketApiModel[]>): AiVisionPacketApiModel[] {

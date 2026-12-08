@@ -16,6 +16,7 @@ export class AddUserComponent implements OnInit, OnChanges {
   @Input() userData: any = null;
   @Output() userAdded = new EventEmitter<any>();
   @Output() userUpdated = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   userForm: FormGroup;
   isLoading = false;
@@ -32,6 +33,7 @@ export class AddUserComponent implements OnInit, OnChanges {
     { id: Menu.Reports, label: 'Reports', value: 'reports', icon: 'pi pi-file-pdf', selected: false },
     { id: Menu.Locations, label: 'Locations', value: 'locations', icon: 'pi pi-map-marker', selected: false },
     { id: Menu.Activities, label: 'Activities', value: 'activities', icon: 'pi pi-calendar', selected: false },
+    { id: Menu.TeamMonitoring, label: 'Team Monitoring', value: 'team-monitoring', icon: 'pi pi-users', selected: false },
     { id: Menu.Tenants, label: 'Tenant', value: 'tenant', icon: 'pi pi-building', selected: false },
     { id: Menu.Users, label: 'Users', value: 'users', icon: 'pi pi-users', selected: false },
     // { id: Menu.Customers, label: 'Customers', value: 'customers', icon: 'pi pi-building', selected: false },
@@ -176,6 +178,12 @@ export class AddUserComponent implements OnInit, OnChanges {
     if(!user.roles?.includes(AppRole.SysAdmin)) {
       this.modules = this.modules.filter(module => module.id !== Menu.Customers && module.id !== Menu.Settings);
     }
+  }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
   }
 
   resetForm() {

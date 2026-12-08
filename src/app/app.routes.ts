@@ -24,6 +24,13 @@ export const routes: Routes = [
           import("./features/ehs/ehs.module").then((m) => m.EhsModule),
       },
       {
+        path: "team-monitoring",
+        loadChildren: () =>
+          import("./features/team-monitoring/team-monitoring.module").then(
+            (m) => m.TeamMonitoringModule,
+          ),
+      },
+      {
         path: "security",
         loadChildren: () =>
           import("./features/security/security.module").then(

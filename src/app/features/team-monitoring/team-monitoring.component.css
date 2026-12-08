@@ -1,0 +1,47 @@
+/* Layout and cards come from ../ehs/ehs.component.css; only Team Monitoring extras live here. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.movements {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+}
+
+.move-team {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.move-stop {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--muted-foreground, #6b7280);
+}
+
+.dot.online { background: var(--success, #22c55e); }
+.dot.warning { background: var(--warning, #f59e0b); }
+.dot.offline { background: var(--destructive, #ef4444); }
+.dot.info { background: #0ea5e9; }
+
+/* Connector between two stops of the same team */
+.move-line {
+  position: absolute;
+  left: 4px;
+  top: 16px;
+  bottom: -4px;
+  border-left: 1px dashed var(--border);
+}

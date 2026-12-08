@@ -13,6 +13,7 @@ export class AddCustomerComponent implements OnInit, OnChanges {
   @Input() customerId: number | string | null = null;
   @Output() customerAdded = new EventEmitter<any>();
   @Output() customerUpdated = new EventEmitter<any>();
+  @Output() cancelled = new EventEmitter<void>();
 
   customerForm: FormGroup;
   isLoading = false;
@@ -163,6 +164,12 @@ export class AddCustomerComponent implements OnInit, OnChanges {
   //   const checked = document.querySelectorAll('input[name="module"]:checked');
   //   return Array.from(checked).map((checkbox: any) => checkbox.value);
   // }
+
+  /** Clears the form and tells the parent to close the dialog. */
+  cancel(): void {
+    this.resetForm();
+    this.cancelled.emit();
+  }
 
   resetForm() {
     if (!this.isLoading) {

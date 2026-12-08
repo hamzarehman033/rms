@@ -78,7 +78,7 @@
 </form>
 
 <div class="form-actions mt-2" dialogFooter>
-    <button type="button" pButton label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="resetForm()"
+    <button type="button" pButton label="Cancel" icon="pi pi-times" class="p-button-secondary" (click)="cancel()"
         [disabled]="isLoading"></button>
     <button type="submit" pButton
         [label]="isLoading ? (isEditMode ? 'Updating...' : 'Adding...') : (isEditMode ? 'Update User' : 'Add User')"
