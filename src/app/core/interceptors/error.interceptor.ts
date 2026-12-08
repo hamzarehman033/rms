@@ -34,7 +34,9 @@ function handleError(error: HttpErrorResponse): void {
       errorMessage = 'Unable to connect to the server. Please check your connection.';
       errorSummary = 'Connection Error';
     } else if (error.status === 400) {
-      errorMessage = error.error?.message || 'Bad request. Please check your input.';
+      // API sends message as a string array.
+      const msg = error.error?.message;
+      errorMessage = (Array.isArray(msg) ? msg.join(' ') : msg) || 'Bad request. Please check your input.';
       errorSummary = 'Bad Request';
     } else if (error.status === 401) {
       errorMessage = 'Your session has expired. Please log in again.';
