@@ -29,27 +29,6 @@
           <span class="camera-mic-icon" [class.mic-off]="!camera.isAudioConnected"><i class="pi pi-microphone"></i></span>
         </button>
         <button
-          *ngIf="camera.isStreaming && canRecord"
-          type="button"
-          class="icon-btn"
-          [class.recording]="camera.isRecording"
-          [disabled]="!camera.hasVideo || camera.uploadProgress !== null"
-          [attr.aria-label]="camera.isRecording ? 'Stop recording' : 'Start recording'"
-          [title]="camera.isRecording ? 'Stop recording' : 'Record'"
-          (click)="toggleRecording(camera)"
-        >
-          <i class="pi" [ngClass]="camera.isRecording ? 'pi-stop-circle' : 'pi-circle-fill'"></i>
-        </button>
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="Saved recordings"
-          title="Saved recordings"
-          (click)="openRecordings(camera)"
-        >
-          <i class="pi pi-folder-open"></i>
-        </button>
-        <button
           *ngIf="camera.isStreaming"
           type="button"
           class="icon-btn"
@@ -62,8 +41,6 @@
       </div>
     </div>
     <div class="camera-viewport">
-      <span *ngIf="camera.isRecording" class="rec-badge">● REC {{ formatRecordingTime(camera.recordingSeconds) }}</span>
-      <span *ngIf="camera.uploadProgress !== null" class="rec-badge saving">Saving {{ camera.uploadProgress * 100 | number:'1.0-0' }}%</span>
       <video
         class="w-full h-full object-cover"
         #cameraVideo
@@ -87,12 +64,6 @@
     </div>
   </div>
 </div>
-<app-camera-recordings
-  [(visible)]="showRecordings"
-  [deviceId]="deviceId"
-  [cameras]="liveCameras"
-  [cameraIndex]="recordingsCameraIndex"
-></app-camera-recordings>
 <ng-template #noCameras>
   <div class="card camera-card">
     <div class="camera-viewport muted text-xs">No cameras configured</div>

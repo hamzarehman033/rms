@@ -13,10 +13,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { DeviceCameraPayload } from '../../../core/services/devices.service';
 import { CameraStreamService } from '../../../core/services/camera-stream.service';
-import { CameraRecordingService } from '../../../core/services/camera-recording.service';
 import { toast } from '../../../utils/global-toast';
-import { CameraRecordingsComponent } from '../camera-recordings/camera-recordings.component';
-import { CameraRecorder } from './camera-recorder';
 
 interface LiveCamera {
   cameraIndex: number;
@@ -28,17 +25,13 @@ interface LiveCamera {
   connectionMessage?: string;
   isAudioConnected: boolean;
   isAudioBusy: boolean;
-  isRecording: boolean;
-  recordingSeconds: number;
-  /** 0..1 while a recording uploads, otherwise null. */
-  uploadProgress: number | null;
 }
 
 /** Live camera grid for one device (play/stop, audio, full screen). */
 @Component({
   selector: 'app-device-camera-grid',
   standalone: true,
-  imports: [CommonModule, CameraRecordingsComponent],
+  imports: [CommonModule],
   templateUrl: './device-camera-grid.component.html',
   styleUrl: './device-camera-grid.component.css'
 })
@@ -51,7 +44,6 @@ export class DeviceCameraGridComponent implements OnDestroy {
 
   /** A new list (e.g. device change) stops running streams. */
   @Input() set cameras(value: DeviceCameraPayload[] | null | undefined) {
-    this.liveCameras?.forEach(camera => void this.stopRecording(camera));
     void this.exitCameraFullscreen();
     void this.cameraStreamService.stopAll();
     this.liveCameras = this.mapLiveCameras(value);
@@ -71,111 +63,12 @@ export class DeviceCameraGridComponent implements OnDestroy {
   @ViewChildren('cameraAudio') private cameraAudios?: QueryList<ElementRef<HTMLAudioElement>>;
 
   private fullscreenCameraIndex: number | null = null;
-  private recorders = new Map<number, CameraRecorder>();
-  private recordingTimer?: ReturnType<typeof setInterval>;
 
-  /** Recordings dialog state. */
-  showRecordings = false;
-  recordingsCameraIndex = 0;
-  readonly canRecord = CameraRecorder.isSupported();
-
-  constructor(
-    private cameraStreamService: CameraStreamService,
-    private recordingService: CameraRecordingService,
-  ) {}
+  constructor(private cameraStreamService: CameraStreamService) {}
 
   ngOnDestroy(): void {
-    // Leaving the page still saves any recording in progress.
-    this.liveCameras.forEach(camera => void this.stopRecording(camera));
-    clearInterval(this.recordingTimer);
     void this.exitCameraFullscreen();
     void this.cameraStreamService.stopAll();
-  }
-
-  openRecordings(camera?: LiveCamera): void {
-    this.recordingsCameraIndex = camera?.cameraIndex ?? 0;
-    this.showRecordings = true;
-  }
-
-  toggleRecording(camera: LiveCamera): void {
-    if (camera.isRecording) {
-      void this.stopRecording(camera);
-    } else {
-      this.startRecording(camera);
-    }
-  }
-
-  private startRecording(camera: LiveCamera): void {
-    const stream = this.getCameraVideo(camera.cameraIndex)?.srcObject;
-    if (!(stream instanceof MediaStream) || !camera.hasVideo) {
-      toast.error('Start the live stream first');
-      return;
-    }
-
-    try {
-      const recorder = new CameraRecorder(stream, () => {
-        toast.info('Recording limit reached', `${camera.name} stopped after 30 minutes and is being saved.`);
-        void this.stopRecording(camera);
-      });
-      this.recorders.set(camera.cameraIndex, recorder);
-      camera.isRecording = true;
-      camera.recordingSeconds = 0;
-      this.ensureRecordingTimer();
-    } catch {
-      toast.error('Recording is not supported in this browser');
-    }
-  }
-
-  /** Stops recording (if any) and uploads it. */
-  private async stopRecording(camera: LiveCamera): Promise<void> {
-    const recorder = this.recorders.get(camera.cameraIndex);
-    if (!recorder) return;
-    this.recorders.delete(camera.cameraIndex);
-    camera.isRecording = false;
-
-    const result = await recorder.stop();
-    if (!result.video.size) {
-      toast.error('Recording is empty', 'No video was received while recording.');
-      return;
-    }
-
-    camera.uploadProgress = 0;
-    try {
-      await this.recordingService.upload(
-        result.video,
-        {
-          deviceId: this.deviceId,
-          cameraIndex: camera.cameraIndex,
-          cameraName: camera.name,
-          startedAt: result.startedAt,
-          durationSeconds: result.durationSeconds,
-        },
-        ratio => (camera.uploadProgress = ratio),
-      );
-      toast.success('Recording saved', `${camera.name} recording is in Saved Recordings.`);
-    } catch {
-      // The error interceptor already shows the server message.
-    } finally {
-      camera.uploadProgress = null;
-    }
-  }
-
-  private ensureRecordingTimer(): void {
-    if (this.recordingTimer) return;
-    this.recordingTimer = setInterval(() => {
-      this.liveCameras.forEach(camera => {
-        const recorder = this.recorders.get(camera.cameraIndex);
-        if (recorder) camera.recordingSeconds = recorder.elapsedSeconds;
-      });
-      if (!this.recorders.size) {
-        clearInterval(this.recordingTimer);
-        this.recordingTimer = undefined;
-      }
-    }, 1000);
-  }
-
-  formatRecordingTime(seconds: number): string {
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
   @HostListener('document:fullscreenchange')
@@ -256,7 +149,6 @@ export class DeviceCameraGridComponent implements OnDestroy {
 
     try {
       if (camera.isStreaming) {
-        void this.stopRecording(camera);
         if (this.isCameraFullscreen(camera)) {
           await this.exitCameraFullscreen();
         }
@@ -338,9 +230,6 @@ export class DeviceCameraGridComponent implements OnDestroy {
         hasVideo: false,
         isAudioConnected: false,
         isAudioBusy: false,
-        isRecording: false,
-        recordingSeconds: 0,
-        uploadProgress: null,
       }));
   }
 

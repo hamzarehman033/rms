@@ -101,34 +101,3 @@
 @media (max-width: 700px) {
 	:host .camera-grid.compact { grid-template-columns: 1fr; }
 }
-
-/* Recording */
-.camera-viewport {
-  position: relative;
-}
-
-.rec-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(220, 38, 38, .9);
-}
-
-.rec-badge.saving {
-  background: rgba(14, 165, 233, .9);
-}
-
-.icon-btn.recording {
-  color: #dc2626;
-}
-
-.icon-btn .pi-circle-fill {
-  color: #dc2626;
-  font-size: 0.8rem;
-}
