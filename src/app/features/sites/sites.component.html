@@ -75,6 +75,12 @@
     <p-table
       [value]="sites"
       [loading]="isLoading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [(first)]="first"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} sites"
       styleClass="p-datatable-sm"
       responsiveLayout="scroll"
     >

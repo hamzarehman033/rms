@@ -100,8 +100,9 @@ export class DevicesService {
     return this.maxCamerasPerDevice$;
   }
 
-  getDevices(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}${this.url}`);
+  // API pages by 10 by default; callers expect the full list.
+  getDevices(pageSize = 1000): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}${this.url}`, { params: { pagesize: pageSize } });
   }
 
   getDeviceById(id: number | string): Observable<any> {

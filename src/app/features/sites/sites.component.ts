@@ -22,6 +22,7 @@ export class SitesComponent implements OnInit, OnDestroy {
   selectedTab: SiteFilterTab = 0;
   searchTerm = '';
   isLoading = false;
+  first = 0; // paginator offset
   private selectedPowerSourceFilter = '';
 
   sites: Site[] = [];
@@ -87,11 +88,13 @@ export class SitesComponent implements OnInit, OnDestroy {
   onTabChange(tab: SiteFilterTab): void {
     this.selectedTab = tab;
     this.sites = this.getFilteredSites();
+    this.first = 0;
   }
 
   onSearchChange(value: string): void {
     this.searchTerm = value;
     this.sites = this.getFilteredSites();
+    this.first = 0;
   }
 
   getAllCount(): number {
